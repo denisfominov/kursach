@@ -1,0 +1,16 @@
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+pillow==12.3.0
+tqdm==4.70.1
+requests==2.34.2
+torch==2.15.0
+torchvision==0.29.2
+transformers==5.27.1
+diffusers==0.43.0
+accelerate==1.16.0
+huggingface-hub
+safetensors
+torchmetrics==1.9.0
+torch-fidelity==0.4.0
+jupyterlab==4.6.7
