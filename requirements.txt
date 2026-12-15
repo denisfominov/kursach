@@ -14,3 +14,4 @@ safetensors
 torchmetrics==1.9.0
 torch-fidelity==0.4.0
 jupyterlab==4.6.7
+ipywidgets==8.1.9
