@@ -1,6 +1,8 @@
 # генерирует картинки для всех запросов во всех настройках
 # запуск: python generate.py            - все 150 запросов
 #         python generate.py --n 10     - только первые 10 (проверка)
+#         python generate.py --seed2 --configs sd15_s20 turbo_s1
+#                                       - те же настройки с другим seed, для a/a проверки
 # уже готовые картинки пропускаются, поэтому прерванный запуск можно продолжить
 
 import argparse
@@ -15,6 +17,8 @@ from diffusers import AutoPipelineForText2Image, DPMSolverMultistepScheduler, St
 
 OUT_DIR = Path("results/images")
 LOG_FILE = Path("results/generation_log.csv")
+# сдвиг seed для второго прогона: те же запросы и настройки, но другой начальный шум
+SEED2_SHIFT = 1_000_000
 
 # меняем одну настройку за раз, базовая: sd15, 20 шагов, guidance 7.5, длинная подпись
 CONFIGS = [
@@ -50,31 +54,40 @@ def load_pipeline(name):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--n", type=int, default=None)
+    parser.add_argument("--configs", nargs="+", default=None, help="только эти настройки")
+    parser.add_argument("--seed2", action="store_true", help="другой seed, картинки в results/images_seed2")
     args = parser.parse_args()
+
+    configs = [c for c in CONFIGS if args.configs is None or c[0] in args.configs]
+    out_dir = Path("results/images_seed2") if args.seed2 else OUT_DIR
+    log_file = Path("results/generation_log_seed2.csv") if args.seed2 else LOG_FILE
+    shift = SEED2_SHIFT if args.seed2 else 0
 
     queries = pd.read_csv("splits/queries.csv")
     if args.n:
         queries = queries.head(args.n)
 
-    new_log = not LOG_FILE.exists()
-    log = open(LOG_FILE, "a", newline="")
+    new_log = not log_file.exists()
+    log = open(log_file, "a", newline="")
     writer = csv.writer(log)
     if new_log:
         writer.writerow(["config", "id", "seconds", "mean_pixel"])
 
     for model_name in ["sd15", "sd-turbo"]:
+        if not any(c[1] == model_name for c in configs):
+            continue
         pipe = load_pipeline(model_name)
-        for config, model, steps, guidance, caption in CONFIGS:
+        for config, model, steps, guidance, caption in configs:
             if model != model_name:
                 continue
-            (OUT_DIR / config).mkdir(parents=True, exist_ok=True)
+            (out_dir / config).mkdir(parents=True, exist_ok=True)
             done = 0
             for _, row in queries.iterrows():
-                path = OUT_DIR / config / f"{row['id']}.png"
+                path = out_dir / config / f"{row['id']}.png"
                 if path.exists():
                     continue
                 # один и тот же шум для запроса во всех настройках
-                generator = torch.Generator("cpu").manual_seed(int(row["id"]))
+                generator = torch.Generator("cpu").manual_seed(int(row["id"]) + shift)
                 start = time.perf_counter()
                 image = pipe(row[f"{caption}_caption"], num_inference_steps=steps,
                              guidance_scale=guidance, generator=generator).images[0]

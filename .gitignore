@@ -9,5 +9,6 @@ models/
 
 # все сгенерированные картинки не храним, в git только таблицы и пара примеров
 results/images/
+results/images_seed2/
 
 .DS_Store
