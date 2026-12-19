@@ -16,6 +16,7 @@ MODELS = {
     "sd-turbo": ("stabilityai/sd-turbo", DIFFUSION_FILES),
     "clip-b32": ("openai/clip-vit-base-patch32", CLIP_B32_FILES),
     "clip-l14": ("openai/clip-vit-large-patch14", CLIP_FILES),
+    "dinov2-small": ("facebook/dinov2-small", CLIP_FILES),
 }
 
 
