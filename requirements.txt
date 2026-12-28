@@ -9,8 +9,8 @@ torchvision==0.29.2
 transformers==5.27.1
 diffusers==0.43.0
 accelerate==1.16.0
-huggingface-hub
-safetensors
+huggingface-hub==2.7.0
+safetensors==0.8.0
 torchmetrics==1.9.0
 torch-fidelity==0.4.0
 jupyterlab==4.6.7
